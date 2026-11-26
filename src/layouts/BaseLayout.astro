@@ -176,7 +176,7 @@ const extraSchemas = additionalSchema
     <!-- Sticky header group -->
     <div class="site-header-group sticky top-0 z-50">
       {linksData.socials.length > 0 && (
-        <div class="bg-dp-dark">
+        <div class:list={['bg-dp-dark', { 'flight-topbar': Astro.url.pathname === '/' }]}>
           <div class="w-full min-w-0 max-w-5xl mx-auto px-6 py-1.5 flex justify-start">
             <SocialBar socials={linksData.socials} variant="topbar" />
           </div>
@@ -259,3 +259,9 @@ const extraSchemas = additionalSchema
     </script>
   </body>
 </html>
+
+<style>
+  .flight-topbar {
+    background:linear-gradient(to top, rgb(212 174 99 / 17%), rgb(212 174 99 / 7%) 52%, transparent), #171b28;
+  }
+</style>

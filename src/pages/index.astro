@@ -11,8 +11,8 @@ import { getCollection } from 'astro:content';
 import { loadDataFile, loadDataFileWithContent, miniMarkdown } from '../lib/data';
 import { findImage } from '../lib/images';
 import type { NewsData, LinksData } from '../lib/types';
-import kkPhoto from '../assets/images/authors/kk.jpg';
-import vzPhoto from '../assets/images/authors/vz.jpg';
+import kkPhoto from '../assets/images/authors/kk-flight-alpha.webp';
+import vzPhoto from '../assets/images/authors/vz-flight-alpha.webp';
 
 const { data: news, content: newsContent } = loadDataFileWithContent<NewsData>('src/data/news.md', { visible: false });
 const newsHtml = miniMarkdown(newsContent);
@@ -71,16 +71,47 @@ const PROGRESS_FILL = '#8B1A2B';
 <BaseLayout title={home.booksHeading}>
   <!-- Hero -->
   <section class="relative overflow-hidden py-8 md:py-12">
-    <div class="absolute inset-0 bg-gradient-to-b from-dp-dark via-dp-dark/95 to-dp-dark/80"></div>
-    <div class="absolute top-5 left-6 w-10 h-10 border-l-2 border-t-2 border-dp-gold/40 z-10"></div>
-    <div class="absolute top-5 right-6 w-10 h-10 border-r-2 border-t-2 border-dp-gold/40 z-10"></div>
-    <div class="absolute bottom-5 left-6 w-10 h-10 border-l-2 border-b-2 border-dp-gold/40 z-10"></div>
-    <div class="absolute bottom-5 right-6 w-10 h-10 border-r-2 border-b-2 border-dp-gold/40 z-10"></div>
+    <div class="flight-scene" aria-hidden="true">
+      <div class="flight-city"></div>
+      <div class="flight-clouds distant"></div>
+      <svg class="flight-aircraft" viewBox="0 0 750 500">
+        <defs>
+          <path id="flight-blades" d="M0 0C-8-14-9-30-3-44C0-48 3-44 4-38L3-5Z"/>
+          <g id="flight-rotor">
+            <use href="#flight-blades"/>
+            <use href="#flight-blades" transform="rotate(120)"/>
+            <use href="#flight-blades" transform="rotate(240)"/>
+          </g>
+        </defs>
+        <image href="/aviatory-airframe.webp" width="750" height="500"/>
+        <g transform="translate(134 320) scale(.63 .9)"><svg x="-49" y="-49" width="98" height="98" viewBox="-49 -49 98 98"><g class="flight-propeller"><use href="#flight-rotor"/></g></svg></g>
+        <g transform="translate(566 304) scale(.79 1.16)"><svg x="-49" y="-49" width="98" height="98" viewBox="-49 -49 98 98"><g class="flight-propeller near"><use href="#flight-rotor"/></g></svg></g>
+      </svg>
+      <svg class="flight-aircraft return-flight" viewBox="0 0 750 297">
+        <image href="/aviatory-olive-airframe.webp" width="750" height="297"/>
+        <g transform="translate(497 116) scale(.52 .86)"><svg x="-49" y="-49" width="98" height="98" viewBox="-49 -49 98 98"><g class="flight-propeller"><use href="#flight-rotor"/></g></svg></g>
+        <g transform="translate(283 249) scale(.57 1.04)"><svg x="-49" y="-49" width="98" height="98" viewBox="-49 -49 98 98"><g class="flight-propeller near"><use href="#flight-rotor"/></g></svg></g>
+      </svg>
+      <div class="flight-vapour flight-vapour-left"></div>
+      <div class="flight-vapour flight-vapour-right"></div>
+      <div class="flight-clouds foreground"></div>
+      <div class="flight-contrast"></div>
+      <div class="flight-edge-clouds left">
+        <span class="high"></span><span class="middle"></span><span class="low"></span>
+      </div>
+      <div class="flight-edge-clouds right">
+        <span class="high"></span><span class="middle"></span><span class="low"></span>
+      </div>
+    </div>
+    <div class="hidden sm:block absolute top-5 left-6 w-10 h-10 border-l-2 border-t-2 border-dp-gold/40 z-10"></div>
+    <div class="hidden sm:block absolute top-5 right-6 w-10 h-10 border-r-2 border-t-2 border-dp-gold/40 z-10"></div>
+    <div class="hidden sm:block absolute bottom-5 left-6 w-10 h-10 border-l-2 border-b-2 border-dp-gold/40 z-10"></div>
+    <div class="hidden sm:block absolute bottom-5 right-6 w-10 h-10 border-r-2 border-b-2 border-dp-gold/40 z-10"></div>
     <div class="relative z-10 max-w-5xl mx-auto px-6">
       <div class="grid grid-cols-1 xl:grid-cols-[200px_1fr_200px] items-center gap-0">
         <div class="hidden xl:block h-72 pointer-events-none overflow-hidden self-center"
-          style="mask-image: linear-gradient(to right, transparent 0%, black 25%, black 60%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%); mask-composite: intersect; -webkit-mask-image: linear-gradient(to right, transparent 0%, black 25%, black 60%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%); -webkit-mask-composite: source-in;">
-          <Image src={kkPhoto} alt="Ксения Котова" widths={[200, 400]} sizes="200px" loading="eager" fetchpriority="high" class="w-full h-full object-cover object-[50%_8%] opacity-65" />
+          style="mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 38%) 15%, black 36%, black 53%, rgb(0 0 0 / 38%) 78%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 42%) 10%, black 24%, black 75%, rgb(0 0 0 / 42%) 88%, transparent 100%); mask-composite: intersect; -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 38%) 15%, black 36%, black 53%, rgb(0 0 0 / 38%) 78%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 42%) 10%, black 24%, black 75%, rgb(0 0 0 / 42%) 88%, transparent 100%); -webkit-mask-composite: source-in;">
+          <Image src={kkPhoto} alt="Ксения Котова" widths={[200, 400]} sizes="200px" loading="eager" fetchpriority="high" class="w-full h-full object-cover object-[50%_8%] opacity-65 flight-portrait" />
         </div>
         <div class="text-center px-6 xl:px-10">
           <p class="font-accent italic text-dp-gold text-base mb-3 tracking-wide">{home.heroQuote}</p>
@@ -97,8 +128,8 @@ const PROGRESS_FILL = '#8B1A2B';
           </div>
         </div>
         <div class="hidden xl:block h-72 pointer-events-none overflow-hidden self-center"
-          style="mask-image: linear-gradient(to left, transparent 0%, black 25%, black 60%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%); mask-composite: intersect; -webkit-mask-image: linear-gradient(to left, transparent 0%, black 25%, black 60%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%); -webkit-mask-composite: source-in;">
-          <Image src={vzPhoto} alt="Василий Зеленков" widths={[200, 400]} sizes="200px" loading="eager" class="w-full h-full object-cover object-[50%_8%] opacity-65" />
+          style="mask-image: linear-gradient(to left, transparent 0%, rgb(0 0 0 / 38%) 15%, black 36%, black 53%, rgb(0 0 0 / 38%) 78%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 42%) 10%, black 24%, black 75%, rgb(0 0 0 / 42%) 88%, transparent 100%); mask-composite: intersect; -webkit-mask-image: linear-gradient(to left, transparent 0%, rgb(0 0 0 / 38%) 15%, black 36%, black 53%, rgb(0 0 0 / 38%) 78%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 42%) 10%, black 24%, black 75%, rgb(0 0 0 / 42%) 88%, transparent 100%); -webkit-mask-composite: source-in;">
+          <Image src={vzPhoto} alt="Василий Зеленков" widths={[200, 400]} sizes="200px" loading="eager" class="w-full h-full object-cover object-[50%_8%] opacity-65 flight-portrait" />
         </div>
       </div>
     </div>
@@ -246,3 +277,212 @@ const PROGRESS_FILL = '#8B1A2B';
 </section>
 
 </BaseLayout>
+
+<style>
+  .flight-scene,.flight-city,.flight-clouds,.flight-contrast {position:absolute;inset:0;pointer-events:none}
+  .flight-portrait {filter:contrast(.82) saturate(.88) brightness(.97)}
+  .flight-scene {
+    --airframe-width:clamp(220px, 29vw, 440px);
+    --airframe-travel:10vw;
+    overflow:hidden;background:#252a3b;
+  }
+  .flight-city {background:url('/aviatory-city-plate.jpg') center 55% / cover no-repeat}
+  .flight-aircraft {
+    position:absolute;top:12%;right:6%;width:var(--airframe-width);max-height:76%;
+    overflow:visible;
+    filter:brightness(.91) saturate(.82) drop-shadow(0 10px 20px #10152570);
+    animation:airframe-flight 17s linear both;
+  }
+  .flight-aircraft.return-flight {
+    left:6%;right:auto;top:20%;width:var(--airframe-width);max-height:76%;
+    filter:saturate(.51) contrast(.88) brightness(.82) drop-shadow(0 8px 14px #10152555);
+    animation:airframe-return 17s linear both;
+  }
+  .flight-propeller {fill:#a5b1c2;opacity:.42;transform-box:view-box;transform-origin:center;animation:propeller-spin .23s linear infinite}
+  .flight-propeller.near {animation-duration:.19s;animation-direction:reverse}
+  .flight-clouds {
+    inset:-20% -38%;
+    background:radial-gradient(ellipse 22% 13% at 18% 32%,#cbd8eb73,transparent),
+      radial-gradient(ellipse 32% 15% at 53% 76%,#b2c5e667,transparent),
+      radial-gradient(ellipse 23% 12% at 80% 29%,#a9bcdf70,transparent);
+    filter:blur(15px);
+    animation:cloud-travel 19s linear infinite alternate;
+  }
+  .flight-clouds.foreground {
+    background:radial-gradient(ellipse 37% 20% at 29% 87%,#d9e8fa70,transparent),
+      radial-gradient(ellipse 25% 11% at 72% 70%,#cad5ed63,transparent);
+    animation-duration:12s;
+    animation-direction:alternate-reverse;
+    filter:blur(21px);
+  }
+  .flight-vapour {
+    position:absolute;
+    width:clamp(260px, 34vw, 530px);
+    height:clamp(150px, 19vw, 285px);
+    pointer-events:none;
+    opacity:.24;
+    translate:-50% -50%;
+    mask-image:radial-gradient(ellipse at center,#000 42%,transparent 75%);
+    animation:cloud-bank-arrival 20s ease-in-out both;
+  }
+  .flight-vapour::before,.flight-vapour::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:url('/aviatory-foreground-cloud.webp') center / 100% 100% no-repeat;
+  }
+  .flight-vapour::before {
+    transform:translate(-10%,-13%) scale(1.15);
+    filter:blur(5px) brightness(.8);
+  }
+  .flight-vapour::after {
+    transform:translate(9%,9%) scale(.92) scaleX(-1);
+  }
+  .flight-vapour-left {
+    left:calc(6% + var(--airframe-width) / 2 + var(--airframe-travel));
+    top:41%;
+    --cloud-drift:5%;
+  }
+  .flight-vapour-right {
+    left:calc(94% - var(--airframe-width) / 2 - var(--airframe-travel));
+    top:39%;
+    --cloud-drift:-5%;
+  }
+  @keyframes cloud-bank-arrival {
+    0% {opacity:.25;transform:translate3d(calc(-1 * var(--cloud-drift)),9%,0) scale(.88)}
+    45% {opacity:.52}
+    77%,85% {opacity:1}
+    100% {opacity:.23;transform:translate3d(var(--cloud-drift),-7%,0) scale(1.12)}
+  }
+  .flight-contrast {
+    background:linear-gradient(90deg,#191d2b0d 0%,#191d2b23 16%,#191d2b65 27%,#171b28b8 40% 60%,#191d2b65 73%,#191d2b23 84%,#191d2b0d 100%);
+  }
+  .flight-contrast::after {
+    content:"";
+    position:absolute;
+    inset:auto 0 0;
+    height:2rem;
+    background:linear-gradient(to top, rgb(212 174 99 / 17%), rgb(212 174 99 / 7%) 52%, transparent);
+  }
+  @media (min-width:768px) {
+    .flight-contrast::after {height:3rem}
+  }
+  @media (min-width:1280px) {
+    .flight-scene {
+      /* End just inward of the center of each author portrait. */
+      --airframe-travel:max(0px, calc(44vw - 22rem - var(--airframe-width) / 2));
+    }
+    .flight-contrast {
+      /* The photos end 30.5rem from the center of the max-w-5xl grid. */
+      background:linear-gradient(90deg,
+        #191d2b00 calc(50% - 33rem - 50px),
+        #191d2b02 calc(50% - 32rem - 40px),
+        #191d2b0e calc(50% - 31rem - 25px),
+        #191d2b24 calc(50% - 30.5rem - 10px),
+        #191d2b41 calc(50% - 28.5rem),
+        #191d2b64 calc(50% - 26rem),
+        #181c2a88 calc(50% - 24rem),
+        #181c2aa9 calc(50% - 22rem),
+        #171b28bf calc(50% - 20rem),
+        #171b28c7 calc(50% - 19rem) calc(50% + 19rem),
+        #171b28bf calc(50% + 20rem),
+        #181c2aa9 calc(50% + 22rem),
+        #181c2a88 calc(50% + 24rem),
+        #191d2b64 calc(50% + 26rem),
+        #191d2b41 calc(50% + 28.5rem),
+        #191d2b24 calc(50% + 30.5rem + 10px),
+        #191d2b0e calc(50% + 31rem + 25px),
+        #191d2b02 calc(50% + 32rem + 40px),
+        #191d2b00 calc(50% + 33rem + 50px));
+    }
+  }
+  .flight-edge-clouds {
+    position:absolute;inset:0 auto 0 0;width:39%;
+    mask-image:linear-gradient(90deg,#000 35%,#000b 64%,transparent 100%);
+  }
+  .flight-edge-clouds.right {
+    left:auto;right:0;
+    mask-image:linear-gradient(270deg,#000 35%,#000b 64%,transparent 100%);
+  }
+  .flight-edge-clouds span {
+    position:absolute;
+    width:var(--cloud-width);height:var(--cloud-height);
+    top:var(--cloud-top);left:var(--cloud-left);
+    background:url('/aviatory-foreground-cloud.webp') center / 100% 100% no-repeat;
+    opacity:var(--cloud-opacity);
+    filter:blur(var(--cloud-blur));
+    animation:edge-cloud-drift var(--cloud-time) ease-in-out both;
+  }
+  .flight-edge-clouds.left .high {
+    --cloud-width:95%;--cloud-height:26%;--cloud-top:1%;--cloud-left:-20%;
+    --cloud-opacity:.4;--cloud-blur:2px;--cloud-time:22s;
+    --cloud-start:-19%,-12%;--cloud-end:29%,18%;--cloud-angle:-7deg;
+  }
+  .flight-edge-clouds.left .middle {
+    --cloud-width:103%;--cloud-height:37%;--cloud-top:30%;--cloud-left:-10%;
+    --cloud-opacity:.61;--cloud-blur:1px;--cloud-time:17s;
+    --cloud-start:-40%,23%;--cloud-end:26%,-12%;--cloud-angle:6deg;
+  }
+  .flight-edge-clouds.left .low {
+    --cloud-width:114%;--cloud-height:40%;--cloud-top:66%;--cloud-left:-24%;
+    --cloud-opacity:.51;--cloud-blur:5px;--cloud-time:27s;
+    --cloud-start:20%,11%;--cloud-end:-21%,-19%;--cloud-angle:-3deg;
+  }
+  .flight-edge-clouds.right .high {
+    --cloud-width:84%;--cloud-height:23%;--cloud-top:6%;--cloud-left:36%;
+    --cloud-opacity:.43;--cloud-blur:2px;--cloud-time:21s;
+    --cloud-start:22%,-24%;--cloud-end:-35%,12%;--cloud-angle:11deg;
+  }
+  .flight-edge-clouds.right .middle {
+    --cloud-width:113%;--cloud-height:39%;--cloud-top:25%;--cloud-left:6%;
+    --cloud-opacity:.62;--cloud-blur:1px;--cloud-time:19s;
+    --cloud-start:38%,4%;--cloud-end:-30%,21%;--cloud-angle:-8deg;
+  }
+  .flight-edge-clouds.right .low {
+    --cloud-width:95%;--cloud-height:33%;--cloud-top:65%;--cloud-left:29%;
+    --cloud-opacity:.43;--cloud-blur:4px;--cloud-time:25s;
+    --cloud-start:-21%,21%;--cloud-end:27%,-16%;--cloud-angle:4deg;
+  }
+  @keyframes edge-cloud-drift {
+    from {transform:translate(var(--cloud-start)) rotate(var(--cloud-angle));opacity:calc(var(--cloud-opacity) * .55)}
+    56% {opacity:var(--cloud-opacity)}
+    to {transform:translate(var(--cloud-end)) rotate(var(--cloud-angle));opacity:calc(var(--cloud-opacity) * .37)}
+  }
+  @keyframes airframe-flight {
+    0% {opacity:0;transform:translate3d(5vw,9%,0) rotate(-4deg) scale(.85)}
+    12%,76% {opacity:1}
+    100% {opacity:0;transform:translate3d(calc(-1 * var(--airframe-travel)),-8%,0) rotate(3deg) scale(1.10)}
+  }
+  @keyframes airframe-return {
+    0% {opacity:0;transform:translate3d(-5vw,-9%,0) rotate(2deg) scale(.85)}
+    12%,76% {opacity:1}
+    100% {opacity:0;transform:translate3d(var(--airframe-travel),8%,0) rotate(5deg) scale(1.10)}
+  }
+  @keyframes propeller-spin {to {transform:rotate(1turn)}}
+  @keyframes cloud-travel {from {transform:translateX(-19%)} to {transform:translateX(19%)}}
+  @media (max-width:639px) {
+    .flight-scene {
+      --airframe-width:min(43vw, 205px);
+      --airframe-travel:8vw;
+    }
+    .flight-city {background-position:53% top}
+    .flight-aircraft {right:2%;top:calc(1.65rem + 15px);width:var(--airframe-width)}
+    .flight-aircraft.return-flight,.flight-vapour-left {display:none}
+    .flight-vapour {width:min(57vw,280px);height:clamp(68px, 22vw, 125px)}
+    .flight-vapour-right {top:3.8rem;left:calc(98% - var(--airframe-width) / 2 - var(--airframe-travel))}
+    .flight-edge-clouds {width:52%}
+    .flight-edge-clouds:is(.left,.right) .high {--cloud-top:2%;--cloud-height:24%}
+    .flight-edge-clouds:is(.left,.right) .middle {--cloud-top:35%;--cloud-height:32%}
+    .flight-edge-clouds:is(.left,.right) .low {--cloud-top:68%;--cloud-height:32%;--cloud-opacity:.44}
+    .flight-edge-clouds.right .middle {--cloud-top:43%}
+    .flight-edge-clouds.left .low {--cloud-top:74%}
+    .flight-contrast {
+      background:linear-gradient(90deg,rgb(23 25 36 / 1%),rgb(16 17 25 / 20%) 24% 76%,rgb(23 25 36 / 1%)),
+        linear-gradient(to bottom,transparent,#10111919 7rem,#10111940);
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .flight-aircraft,.flight-aircraft.return-flight,.flight-propeller,.flight-clouds,.flight-vapour,.flight-edge-clouds span {animation:none}
+    .flight-aircraft.return-flight {left:4%}
+  }
+</style>
