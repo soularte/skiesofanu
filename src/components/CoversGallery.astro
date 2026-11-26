@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import '../styles/cover-glint.css';
 import SeriesBadge from './SeriesBadge.astro';
 import MarketplaceLinks from './MarketplaceLinks.astro';
 import Gallery from './Gallery.astro';
@@ -7,6 +8,7 @@ import { loadDataFile } from '../lib/data';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
+  goldGlint?: boolean;
   covers: {
     src: ImageMetadata;
     title: string;
@@ -17,12 +19,12 @@ interface Props {
     links?: { url: string; label: string }[];
   }[];
 }
-const { covers } = Astro.props;
+const { covers, goldGlint = false } = Astro.props;
 const ui = loadDataFile<any>('src/data/ui.md', { aria: {} });
 const aria = ui.aria ?? {};
 ---
 
-<div class="covers-gallery">
+<div class="covers-gallery" data-gold-glint={goldGlint ? '' : undefined}>
 <Gallery count={covers.length} prefix="covers" trackClass="gap-6 overflow-y-clip pt-10 pb-4 px-4">
   <Fragment slot="mobile">
     {covers.map(cover => (
@@ -33,16 +35,17 @@ const aria = ui.aria ?? {};
                   src={cover.src}
                   alt={cover.title}
                   widths={[320, 640]}
-                  sizes="(max-width: 375px) calc(100vw - 104px), 272px"
+                  sizes="min(calc(100vw - 56px), clamp(220px, 63vw, 244px))"
                   loading="lazy"
                   draggable="false"
                   class="block w-full h-auto"
                 />
                 <div class="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-300"></div>
+                {goldGlint && <span class="cover-glint" aria-hidden="true"></span>}
                 <SeriesBadge count={cover.extraBooks ?? 0} />
               </a>
               <div class="pt-4">
-                <a href={`/books/${cover.slug}`} class="font-heading font-semibold text-lg leading-snug hover:text-dp-gold-ink transition-colors">
+                <a href={`/books/${cover.slug}`} class:list={['font-heading font-semibold text-lg leading-snug hover:text-dp-gold-ink transition-colors', { 'mobile-long-title': cover.slug === 'stirayushchee' }]}>
                   {cover.title}
                 </a>
                 {cover.description && (
@@ -71,10 +74,11 @@ const aria = ui.aria ?? {};
               draggable="false"
               style="width: 200px; height: auto; display: block;"
             />
+            {goldGlint && <span class="cover-glint" aria-hidden="true"></span>}
             <SeriesBadge count={cover.extraBooks ?? 0} />
           </a>
           <div class="pt-3">
-            <a href={`/books/${cover.slug}`} class="font-heading font-semibold text-sm leading-tight hover:text-dp-gold-ink transition-colors">
+            <a href={`/books/${cover.slug}`} class:list={['font-heading font-semibold text-sm leading-tight hover:text-dp-gold-ink transition-colors', { 'desktop-long-title': cover.slug === 'stirayushchee' }]}>
               {cover.title}
             </a>
             {cover.description && (
@@ -90,16 +94,89 @@ const aria = ui.aria ?? {};
       ))}
   </Fragment>
 </Gallery>
+{goldGlint && <div class="gallery-glint" aria-hidden="true"></div>}
 </div>
 
 <style>
+  .covers-gallery[data-gold-glint] { position: relative; }
+  .desktop-long-title {
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
   @media (max-width: 639px) {
     .covers-gallery :global([id$="-track-mobile"]) { overflow: visible; }
     .covers-gallery :global(button[id$="-mobile-prev"]) { left: -16px; }
     .covers-gallery :global(button[id$="-mobile-next"]) { right: -16px; }
     .mobile-cover-media {
-      width: calc(100% - 48px);
+      width: min(100%, clamp(220px, 63vw, 244px));
       margin-inline: auto;
+    }
+    .mobile-long-title {
+      display: block;
+      font-size: clamp(15px, 4.2vw, 17px);
+      text-wrap: balance;
     }
   }
 </style>
+
+<script>
+  import { sweepCoverGlint } from '../lib/cover-glint';
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-gold-glint]').forEach((gallery) => {
+    const overlay = gallery.querySelector<HTMLElement>('.gallery-glint');
+    if (!overlay || reducedMotion.matches) return;
+
+    let initialSweepPlayed = false;
+    function sweepMobile(slide?: Element | null) {
+      const cover = slide?.querySelector<HTMLElement>('.cover-glint');
+      if (!cover || reducedMotion.matches || !cover.getClientRects().length) return false;
+      const bounds = cover.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) return false;
+      sweepCoverGlint(cover, 1050);
+      return true;
+    }
+
+    gallery.addEventListener('gallery:slide-settled', (event) => {
+      if (initialSweepPlayed && event.target instanceof Element) sweepMobile(event.target);
+    });
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || reducedMotion.matches) return;
+
+      const mobile = gallery.querySelector<HTMLElement>('[id$="-slider"]');
+      if (mobile?.getClientRects().length) {
+        if (sweepMobile(mobile.querySelector(':scope > :not([inert])'))) {
+          initialSweepPlayed = true;
+          observer.disconnect();
+        }
+        return;
+      }
+
+      const track = gallery.querySelector<HTMLElement>('[id$="-track"]');
+      if (!track) return;
+
+      const bounds = gallery.getBoundingClientRect();
+      const viewport = track.parentElement?.getBoundingClientRect() ?? bounds;
+      const clip = track.getBoundingClientRect();
+      const rectangles = [...track.querySelectorAll('a[data-gallery-media] img')].flatMap((image) => {
+        const rect = image.getBoundingClientRect();
+        const left = Math.max(rect.left, clip.left, viewport.left) - bounds.left;
+        const right = Math.min(rect.right, clip.right, viewport.right) - bounds.left;
+        if (right <= left || rect.height <= 0) return [];
+        const top = rect.top - bounds.top;
+        const bottom = rect.bottom - bounds.top;
+        return [`M ${left} ${top} H ${right} V ${bottom} H ${left} Z`];
+      });
+      if (!rectangles.length) return;
+
+      observer.disconnect();
+      initialSweepPlayed = true;
+      overlay.style.clipPath = `path("${rectangles.join(' ')}")`;
+      sweepCoverGlint(overlay, 1550);
+    }, { threshold: .35 });
+
+    observer.observe(gallery);
+  });
+</script>

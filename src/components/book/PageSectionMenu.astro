@@ -1,10 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-interface Props { items: { id: string; label: string; image?: ImageMetadata; detail?: string }[]; catalogShelf?: boolean; selectionOnly?: boolean }
-const { items, catalogShelf = false, selectionOnly = false } = Astro.props;
+interface Props { items: { id: string; label: string; image?: ImageMetadata; detail?: string }[]; catalogShelf?: boolean; selectionOnly?: boolean; menuLabel?: string }
+const { items, catalogShelf = false, selectionOnly = false, menuLabel } = Astro.props;
 const listId = `page-menu-${crypto.randomUUID()}`;
-const menuName = catalogShelf ? 'Книги' : 'Разделы страницы';
+const menuName = menuLabel ?? (catalogShelf ? 'Книги' : 'Разделы страницы');
 ---
 <nav class:list={["page-section-menu", { "catalog-shelf": catalogShelf }]} aria-label={menuName} data-menu-name={menuName} data-selection-only={selectionOnly ? "true" : undefined}>
   <button class="menu-shade" type="button" aria-label="Закрыть меню разделов" tabindex="-1"></button>
@@ -14,6 +14,7 @@ const menuName = catalogShelf ? 'Книги' : 'Разделы страницы'
   <ol id={listId}>
     {items.map((item, index) => <li style={`--petal-index: ${index}`}><a href={`#${item.id}`} title={catalogShelf ? item.label : undefined} aria-label={catalogShelf ? item.label : undefined}>{item.image && <Image class="menu-thumbnail" src={item.image} width={207} height={207} alt="" loading="lazy" />}<span>{item.label}{item.detail && <span class="menu-item-detail">{item.detail}</span>}</span></a></li>)}
   </ol>
+  <slot name="decoration" />
 </nav>
 <style>
   .page-section-menu { position: sticky; top: var(--page-menu-top, 0px); z-index: 40; margin: 0 0 1.75rem; padding: .15rem 1rem; background: linear-gradient(rgb(212 197 169 / 20%), rgb(212 197 169 / 20%)), #FAF6F0; }

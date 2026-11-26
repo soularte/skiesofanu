@@ -9,7 +9,24 @@ export const feedTimeZone = 'Europe/Madrid';
 export const feedTitle = 'Лента «Небес Ану»';
 export const feedDescription = 'Публикации из соцсетей и последние изменения на сайте.';
 
-type Entry = { id: string; title: string; description: string; date: string; url: string; source: string };
+type Entry = { id: string; title: string; description: string; date: string; url: string; source: string; publisher?: string };
+const publishers: Record<string, string> = {
+  'Группа ВК': 'Бортжурнал',
+  'Канал ВК': 'Бортжурнал',
+  Telegram: 'Ксения Котова',
+  'Дзен': 'Бортжурнал',
+  'Пикабу': 'Василий Зеленков (@ViZet85)',
+};
+
+export function feedPublisher(entry: Entry) {
+  return entry.publisher ?? publishers[entry.source];
+}
+
+export function feedSourceLabel(source: string) {
+  if (source === 'Группа ВК') return 'ВКонтакте';
+  return source === 'Сайт' ? 'Обновления сайта' : source;
+}
+
 type Node = DefaultTreeAdapterMap['node'];
 
 function find(node: Node, selector: (node: Node) => boolean): Node[] {
@@ -77,6 +94,44 @@ async function pikabu() {
     const url = new URL(href, 'https://pikabu.ru');
     if (url.origin !== 'https://pikabu.ru' || !url.pathname.startsWith('/story/')) return [];
     return [social('Пикабу', url.href, date, content(byClass(post, 'story__content-inner')[0]), content(link))];
+  });
+}
+
+async function authorToday(profile: string, publisher: string) {
+  const page = parse(await (await fetchPublic(`https://author.today/u/${profile}/posts`)).text());
+  return byClass(page, 'post').flatMap(post => {
+    const postId = attr(post, 'id')?.match(/^post_(\d+)$/)?.[1];
+    const heading = byClass(post, 'post-title')[0];
+    const published = find(post, node => attr(node, 'data-hint')?.trim() === 'Опубликовано')[0];
+    const date = attr(published, 'data-time');
+    const publicPost = find(post, node => attr(node, 'data-hint') === 'Для всех').length > 0;
+    if (!postId || !heading || !date || !publicPost) return [];
+    return [{
+      ...social('Author.Today', `https://author.today/post/${postId}`, date,
+        content(byClass(post, 'rich-content')[0]), content(heading)),
+      publisher,
+    }];
+  });
+}
+
+async function dzen() {
+  const endpoint = 'https://dzen.ru/api/v3/launcher/export?channel_name=skiesofanu.ru&tab=articles';
+  const { items } = await (await fetchPublic(endpoint)).json() as {
+    items?: {
+      publisher_id?: string;
+      share_link?: string;
+      publication_date?: string;
+      title?: string;
+      text?: string;
+    }[];
+  };
+  return (items ?? []).flatMap(post => {
+    if (post.publisher_id !== '61800b6bbc90d54cb8f056dd' ||
+        !post.share_link || !/^https:\/\/dzen\.ru\/a\/[\w-]+$/.test(post.share_link) ||
+        !post.publication_date || !post.title) return [];
+    const date = new Date(Number(post.publication_date) * 1000);
+    if (!Number.isFinite(date.getTime())) return [];
+    return [social('Дзен', post.share_link, date.toISOString(), post.text ?? '', post.title)];
   });
 }
 
@@ -172,12 +227,19 @@ async function collectFeed() {
   if (!token && process.env.CI && process.env.GITHUB_EVENT_NAME !== 'pull_request') {
     console.warn('[feed] Группа ВК: VK_FEED_TOKEN is missing');
   }
-  const sources = [
+  const sources: { name: string; publisher?: string; load: () => Promise<Entry[]> }[] = [
     { name: 'Telegram', load: telegram },
     { name: 'Пикабу', load: pikabu },
+    { name: 'Дзен', load: dzen },
+    ...([
+      ['soularte', 'Ксения Котова'],
+      ['vi_zet', 'Василий Зеленков'],
+    ].map(([profile, publisher]) => ({
+      name: 'Author.Today', publisher, load: () => authorToday(profile, publisher),
+    }))),
     ...(token ? [{ name: 'Группа ВК', load: () => vk(token) }] : []),
   ];
-  const groups = await Promise.all(sources.map(async ({ name, load }) => {
+  const groups = await Promise.all(sources.map(async ({ name, publisher, load }) => {
     try {
       const items = (await load()).filter(item => Number.isFinite(Date.parse(item.date)));
       if (items.length) return items.sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 15);
@@ -188,7 +250,7 @@ async function collectFeed() {
         : 'source unavailable';
       console.warn(`[feed] ${name}: ${reason}`);
     }
-    const cached = previous.filter(item => item.source === name);
+    const cached = previous.filter(item => item.source === name && (!publisher || item.publisher === publisher));
     return cached.length || name !== 'Telegram' ? cached : telegramSnapshot;
   }));
   const external = groups.flat();
@@ -198,7 +260,7 @@ async function collectFeed() {
   }
   return [...new Map([...external, ...siteUpdates()].map(entry => [entry.id, entry])).values()]
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-    .slice(0, 40);
+    .slice(0, 85);
 }
 
 let feed: ReturnType<typeof collectFeed> | undefined;

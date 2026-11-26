@@ -172,16 +172,30 @@ export function initSlider({ prefix, root }: SliderOptions) {
       desktop.addEventListener('load', () => measure(), true);
       function move(direction: number) {
         if (!cycle) return;
+        const positions = cardPositions();
+        if (direction < 0) positions.reverse();
+        const maxScroll = desktop!.scrollWidth - desktop!.clientWidth;
+        const findTarget = (left: number) => {
+          // Treat small offsets left by native scrolling as already aligned.
+          const tolerance = 6;
+          return direction > 0
+            ? positions.find(position => position > left + tolerance && position <= maxScroll)
+            : positions.find(position => position < left - tolerance);
+        };
+        let left = requestedTarget ?? desktop!.scrollLeft;
+        let target = findTarget(left);
+        if (target === undefined) {
+          // Rebase into the middle copy before stepping past a physical edge.
+          left = origin + ((left - origin) % cycle + cycle) % cycle;
+          target = findTarget(left);
+          if (target === undefined) return;
+          jump(left);
+        }
         clearTimeout(timer);
         nativeScrolling = false;
-        const left = requestedTarget ?? desktop!.scrollLeft;
-        const positions = cardPositions();
-        const target = direction > 0
-          ? positions.find(position => position > left + 1)
-          : positions.reverse().find(position => position < left - 1);
-        if (target === undefined) return;
         requestedTarget = target;
         desktop!.scrollTo({ left: target, behavior: reducedMotion ? 'instant' : 'smooth' });
+        timer = setTimeout(finishScroll, 300);
       }
       document.getElementById(`${prefix}-prev`)?.addEventListener('click', () => move(-1));
       document.getElementById(`${prefix}-next`)?.addEventListener('click', () => move(1));
@@ -238,6 +252,7 @@ export function initSlider({ prefix, root }: SliderOptions) {
     position(current + (loop ? 1 : 0), false);
     moving = false;
     update();
+    slides[current].dispatchEvent(new Event('gallery:slide-settled', { bubbles: true }));
   }
   function goTo(index: number) {
     if (moving || !loop) return;

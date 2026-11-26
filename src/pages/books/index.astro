@@ -9,6 +9,7 @@ import GenreChip from '../../components/GenreChip.astro';
 import GoldLine from '../../components/GoldLine.astro';
 import PageHeading from '../../components/PageHeading.astro';
 import { Image } from 'astro:assets';
+import '../../styles/cover-glint.css';
 import { getCollection, render } from 'astro:content';
 import { findImage } from '../../lib/images';
 import { loadDataFile } from '../../lib/data';
@@ -77,7 +78,9 @@ const catalogSchema = {
   <div class="max-w-5xl mx-auto px-6 pt-8 pb-16">
     <PageHeading title={booksHeading} subtitle={site.booksSubtitle} />
 
-    <PageSectionMenu catalogShelf items={sorted.map(book => ({ id: `catalog-${book.slug}`, label: catalogTitle(book.data), detail: book.data.series ? bookCount(book.data.books?.length ?? 0) : undefined, image: findImage(`navigation/${book.slug}.webp`) ?? findImage(book.data.cover) }))} />
+    <PageSectionMenu catalogShelf items={sorted.map(book => ({ id: `catalog-${book.slug}`, label: catalogTitle(book.data), detail: book.data.series ? bookCount(book.data.books?.length ?? 0) : undefined, image: findImage(`navigation/${book.slug}.webp`) ?? findImage(book.data.cover) }))}>
+      <span slot="decoration" class="gallery-glint catalog-menu-glint" aria-hidden="true"></span>
+    </PageSectionMenu>
 
     <div class="space-y-10 md:space-y-16 divide-y divide-dp-border/50 md:divide-y-0 [&>*]:pt-10 md:[&>*]:pt-0 [&>*:first-child]:pt-0">
       {ordered.map(({ book, Content }, i) => {
@@ -136,6 +139,8 @@ const catalogSchema = {
 </BaseLayout>
 
 <style>
+  .catalog-menu-glint { z-index: 3; }
+  @media (max-width: 767px) { .catalog-menu-glint { border-radius: 50%; } }
   .catalog-genres { display: contents; }
   @media (max-width: 767px) {
     .catalog-heading { margin-bottom: .625rem; line-height: 1.2; }
@@ -145,3 +150,16 @@ const catalogSchema = {
     .catalog-details { display: table; margin-inline: auto; }
   }
 </style>
+
+<script>
+  import { sweepCoverGlint } from '../../lib/cover-glint';
+
+  function playOpeningGlint() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const menuGlint = document.querySelector<HTMLElement>('.catalog-menu-glint');
+    if (menuGlint) sweepCoverGlint(menuGlint, 1450);
+  }
+
+  if (document.readyState === 'complete') playOpeningGlint();
+  else window.addEventListener('load', playOpeningGlint, { once: true });
+</script>

@@ -1,0 +1,38 @@
+.cover-glint, .gallery-glint, .catalog-shelf:has(> .catalog-menu-glint) ol a::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg, transparent 34%, rgb(242 170 49 / 24%) 43%,
+    rgb(255 219 132 / 61%) 48%, rgb(255 245 203 / 88%) 50%,
+    rgb(246 182 66 / 34%) 55%, transparent 65%
+  ) 100% center / 235% 100% no-repeat;
+  mix-blend-mode: screen;
+}
+.catalog-shelf:has(> .catalog-menu-glint) ol a {
+  position: relative;
+}
+.catalog-shelf:has(> .catalog-menu-glint) ol a::after {
+  content: '';
+  border-radius: inherit;
+  --glint-peak: .3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    a:hover > .cover-glint,
+    .catalog-shelf:has(> .catalog-menu-glint) ol a:hover::after {
+      animation: gold-sweep 1.05s ease-out both;
+    }
+  }
+  .covers-gallery a:focus-visible > .cover-glint { animation: gold-sweep 1.05s ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-glint { display: none; }
+}
+@keyframes gold-sweep {
+  from { background-position: 100% center; opacity: 0; }
+  18%, 82% { opacity: var(--glint-peak, .55); }
+  to { background-position: 0% center; opacity: 0; }
+}

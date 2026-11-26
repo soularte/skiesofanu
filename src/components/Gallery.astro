@@ -22,7 +22,7 @@ const id = `${prefix}-${crypto.randomUUID()}`;
     </div>}
   </div>
   <div class="hidden sm:block overflow-visible">
-    <div id={`${id}-track`} class:list={['gallery-track flex overflow-x-auto select-none', trackClass]} style="scrollbar-width: none; -ms-overflow-style: none; scroll-snap-type: none;"><slot name="desktop" /></div>
+    <div id={`${id}-track`} class:list={['gallery-track isolate flex overflow-x-auto select-none', trackClass]} style="scrollbar-width: none; -ms-overflow-style: none; scroll-snap-type: none;"><slot name="desktop" /></div>
     {count > 1 && <>
       <GalleryArrow direction="left" id={`${id}-prev`} />
       <GalleryArrow direction="right" id={`${id}-next`} />
