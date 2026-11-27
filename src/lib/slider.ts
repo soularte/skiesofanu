@@ -252,7 +252,6 @@ export function initSlider({ prefix, root }: SliderOptions) {
     position(current + (loop ? 1 : 0), false);
     moving = false;
     update();
-    slides[current].dispatchEvent(new Event('gallery:slide-settled', { bubbles: true }));
   }
   function goTo(index: number) {
     if (moving || !loop) return;

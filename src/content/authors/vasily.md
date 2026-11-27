@@ -270,6 +270,8 @@ bibliography:
         links:
           - label: Автор.Тудей
             url: https://author.today/work/159952
+          - label: ЛитНет
+            url: https://links.litnet.com/go/bu2ii8sr
         year: 2025
       - title: Ликитайские сказки
         id: publication-likitayskie-skazki-2025

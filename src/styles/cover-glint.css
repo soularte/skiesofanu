@@ -20,13 +20,24 @@
   --glint-peak: .3;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .covers-gallery .cover-glint {
+    background-position: 52% center;
+    transition: opacity .24s ease-out;
+  }
+  @media (min-width: 640px) and (hover: hover) {
+    .covers-gallery a:hover > .cover-glint {
+      opacity: .26;
+      transition-delay: .16s;
+    }
+  }
   @media (hover: hover) {
-    a:hover > .cover-glint,
     .catalog-shelf:has(> .catalog-menu-glint) ol a:hover::after {
       animation: gold-sweep 1.05s ease-out both;
     }
   }
-  .covers-gallery a:focus-visible > .cover-glint { animation: gold-sweep 1.05s ease-out both; }
+  @media (min-width: 640px) {
+    .covers-gallery a:focus-visible > .cover-glint { opacity: .26; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .gallery-glint { display: none; }

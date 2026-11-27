@@ -2,6 +2,7 @@
 import { schemaAuthors } from '../../lib/schema';
 import seoPages from '../../data/seo.json';
 import PageSectionMenu from '../../components/book/PageSectionMenu.astro';
+import RadarPulse from '../../components/RadarPulse.astro';
 import BookDescription from '../../components/book/BookDescription.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MarketplaceLinks from '../../components/MarketplaceLinks.astro';
@@ -9,7 +10,6 @@ import GenreChip from '../../components/GenreChip.astro';
 import GoldLine from '../../components/GoldLine.astro';
 import PageHeading from '../../components/PageHeading.astro';
 import { Image } from 'astro:assets';
-import '../../styles/cover-glint.css';
 import { getCollection, render } from 'astro:content';
 import { findImage } from '../../lib/images';
 import { loadDataFile } from '../../lib/data';
@@ -78,29 +78,29 @@ const catalogSchema = {
   <div class="max-w-5xl mx-auto px-6 pt-8 pb-16">
     <PageHeading title={booksHeading} subtitle={site.booksSubtitle} />
 
-    <PageSectionMenu catalogShelf items={sorted.map(book => ({ id: `catalog-${book.slug}`, label: catalogTitle(book.data), detail: book.data.series ? bookCount(book.data.books?.length ?? 0) : undefined, image: findImage(`navigation/${book.slug}.webp`) ?? findImage(book.data.cover) }))}>
-      <span slot="decoration" class="gallery-glint catalog-menu-glint" aria-hidden="true"></span>
-    </PageSectionMenu>
+    <PageSectionMenu catalogShelf goldGlint items={sorted.map(book => ({ id: `catalog-${book.slug}`, label: catalogTitle(book.data), detail: book.data.series ? bookCount(book.data.books?.length ?? 0) : undefined, image: findImage(`navigation/${book.slug}.webp`) ?? findImage(book.data.cover) }))} />
 
-    <div class="space-y-10 md:space-y-16 divide-y divide-dp-border/50 md:divide-y-0 [&>*]:pt-10 md:[&>*]:pt-0 [&>*:first-child]:pt-0">
+    <div class="catalog-list space-y-10 md:space-y-16 divide-y divide-dp-border/50 md:divide-y-0 [&>*]:pt-10 md:[&>*]:pt-0 [&>*:first-child]:pt-0">
       {ordered.map(({ book, Content }, i) => {
         const coverImg = findImage(book.data.cover);
+        const coverWidth = 224;
         return (
-        <article id={`catalog-${book.slug}`} data-atlas-section class={`flex flex-col items-center md:items-start md:flex-row gap-10 ${i % 2 === 1 ? 'md:flex-row-reverse' : ''}`}>
+        <article id={`catalog-${book.slug}`} data-atlas-section data-radar-trigger class={`catalog-book isolate flex flex-col items-center md:items-start md:flex-row gap-10 ${i % 2 === 1 ? 'catalog-book-right md:flex-row-reverse' : ''}`}>
           <!-- Cover -->
-          <a href={`/books/${book.slug}`} class="flex-shrink-0 relative group">
+          <a href={`/books/${book.slug}`} class="catalog-cover flex-shrink-0 relative group" data-radar-cover data-radar-focus>
+            {coverImg && <RadarPulse width={coverWidth} height={coverWidth * coverImg.height / coverImg.width} right={i % 2 === 1} />}
             {coverImg && (
               <Image
                 src={coverImg}
                 alt={book.data.title}
                 widths={[224, 448]}
-                sizes="224px"
+                sizes={`${coverWidth}px`}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 fetchpriority={i === 0 ? 'high' : undefined}
                 class="w-56 h-auto shadow-md group-hover:shadow-lg transition-shadow duration-300 relative z-10"
               />
             )}
-            <div class="absolute -bottom-2 -right-2 w-full h-full border border-dp-gold/30 pointer-events-none z-0"></div>
+            <div class="catalog-cover-frame absolute -bottom-2 -right-2 w-full h-full border border-dp-gold/30 pointer-events-none z-0"></div>
             <div class="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-300 z-10"></div>
           </a>
           <!-- Info -->
@@ -139,10 +139,13 @@ const catalogSchema = {
 </BaseLayout>
 
 <style>
-  .catalog-menu-glint { z-index: 3; }
-  @media (max-width: 767px) { .catalog-menu-glint { border-radius: 50%; } }
   .catalog-genres { display: contents; }
+  .catalog-book-right .catalog-cover-frame {
+    right: auto;
+    left: -.5rem;
+  }
   @media (max-width: 767px) {
+    .catalog-list { margin-inline: -1.5rem; padding-inline: 1.5rem; overflow-x: clip; }
     .catalog-heading { margin-bottom: .625rem; line-height: 1.2; }
     .catalog-meta { flex-direction: column; align-items: flex-start; gap: .625rem; }
     .catalog-genres { display: flex; flex-wrap: wrap; gap: .25rem; }
@@ -150,16 +153,3 @@ const catalogSchema = {
     .catalog-details { display: table; margin-inline: auto; }
   }
 </style>
-
-<script>
-  import { sweepCoverGlint } from '../../lib/cover-glint';
-
-  function playOpeningGlint() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const menuGlint = document.querySelector<HTMLElement>('.catalog-menu-glint');
-    if (menuGlint) sweepCoverGlint(menuGlint, 1450);
-  }
-
-  if (document.readyState === 'complete') playOpeningGlint();
-  else window.addEventListener('load', playOpeningGlint, { once: true });
-</script>

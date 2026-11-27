@@ -82,6 +82,8 @@ books:
         url: "https://author.today/work/159952"
       - label: "ЛитГород"
         url: "https://book-litgorod.litgorod.ru/go/o2njihve"
+      - label: "ЛитНет"
+        url: "https://links.litnet.com/go/bu2ii8sr"
 charactersFolder: "kanveron"
 characters:
   - name: "Ревин Артелл"

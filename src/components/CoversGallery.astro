@@ -128,34 +128,28 @@ const aria = ui.aria ?? {};
     const overlay = gallery.querySelector<HTMLElement>('.gallery-glint');
     if (!overlay || reducedMotion.matches) return;
 
-    let initialSweepPlayed = false;
-    function sweepMobile(slide?: Element | null) {
-      const cover = slide?.querySelector<HTMLElement>('.cover-glint');
-      if (!cover || reducedMotion.matches || !cover.getClientRects().length) return false;
-      const bounds = cover.getBoundingClientRect();
-      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) return false;
-      sweepCoverGlint(cover, 1050);
-      return true;
-    }
-
-    gallery.addEventListener('gallery:slide-settled', (event) => {
-      if (initialSweepPlayed && event.target instanceof Element) sweepMobile(event.target);
+    const mobileObserver = new IntersectionObserver((entries) => {
+      if (reducedMotion.matches) return;
+      for (const { target, intersectionRatio } of entries) {
+        if (intersectionRatio < .55 || !(target instanceof HTMLElement)) continue;
+        mobileObserver.unobserve(target);
+        target.animate([
+          { opacity: 0, easing: 'ease-in-out' },
+          { opacity: .26, offset: .28 },
+          { opacity: .26, offset: .36, easing: 'ease-in-out' },
+          { opacity: 0 },
+        ], { duration: 3800 });
+      }
+    }, { threshold: .55 });
+    gallery.querySelectorAll<HTMLElement>('.mobile-cover-media > .cover-glint').forEach((cover) => {
+      if (!cover.closest('[aria-hidden="true"]:not(.cover-glint)')) mobileObserver.observe(cover);
     });
+
+    const track = gallery.querySelector<HTMLElement>('[id$="-track"]');
+    if (!track) return;
 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting || reducedMotion.matches) return;
-
-      const mobile = gallery.querySelector<HTMLElement>('[id$="-slider"]');
-      if (mobile?.getClientRects().length) {
-        if (sweepMobile(mobile.querySelector(':scope > :not([inert])'))) {
-          initialSweepPlayed = true;
-          observer.disconnect();
-        }
-        return;
-      }
-
-      const track = gallery.querySelector<HTMLElement>('[id$="-track"]');
-      if (!track) return;
 
       const bounds = gallery.getBoundingClientRect();
       const viewport = track.parentElement?.getBoundingClientRect() ?? bounds;
@@ -172,11 +166,10 @@ const aria = ui.aria ?? {};
       if (!rectangles.length) return;
 
       observer.disconnect();
-      initialSweepPlayed = true;
       overlay.style.clipPath = `path("${rectangles.join(' ')}")`;
       sweepCoverGlint(overlay, 1550);
     }, { threshold: .35 });
 
-    observer.observe(gallery);
+    observer.observe(track);
   });
 </script>

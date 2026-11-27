@@ -1,12 +1,31 @@
 ---
 import { Image } from 'astro:assets';
+import '../../styles/cover-glint.css';
 import type { ImageMetadata } from 'astro';
-interface Props { items: { id: string; label: string; image?: ImageMetadata; detail?: string }[]; catalogShelf?: boolean; selectionOnly?: boolean; menuLabel?: string }
-const { items, catalogShelf = false, selectionOnly = false, menuLabel } = Astro.props;
+interface Props { items: { id: string; label: string; image?: ImageMetadata; detail?: string }[]; catalogShelf?: boolean; goldGlint?: boolean; selectionOnly?: boolean; menuLabel?: string }
+const { items, catalogShelf = false, goldGlint = false, selectionOnly = false, menuLabel } = Astro.props;
 const listId = `page-menu-${crypto.randomUUID()}`;
 const menuName = menuLabel ?? (catalogShelf ? 'Книги' : 'Разделы страницы');
+const gearOutline = Array.from({ length: 14 }, (_, tooth) =>
+  [0, .18, .31, .69, .82].map((step, index) => {
+    const angle = (tooth + step) * 2 * Math.PI / 14;
+    const radius = index === 2 || index === 3 ? 47 : 40;
+    return `${(50 + radius * Math.cos(angle)).toFixed(2)},${(50 + radius * Math.sin(angle)).toFixed(2)}`;
+  }).join(' ')
+).join(' ');
 ---
 <nav class:list={["page-section-menu", { "catalog-shelf": catalogShelf }]} aria-label={menuName} data-menu-name={menuName} data-selection-only={selectionOnly ? "true" : undefined}>
+  {catalogShelf && goldGlint && <div class="catalog-gears" aria-hidden="true">
+    {['left', 'left-small', 'center-left', 'center-right', 'right', 'right-small'].map(position => (
+      <svg class:list={['catalog-gear', position]} viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.25">
+        <polygon points={gearOutline} />
+        <circle cx="50" cy="50" r="34" />
+        <circle cx="50" cy="50" r="12" />
+        <circle cx="50" cy="50" r="5" />
+        <path d="M50 16v22m0 24v22M16 50h22m24 0h22" />
+      </svg>
+    ))}
+  </div>}
   <button class="menu-shade" type="button" aria-label="Закрыть меню разделов" tabindex="-1"></button>
   <button class="menu-fab" type="button" aria-label={`Открыть: ${menuName}`} aria-expanded="false" aria-controls={listId}>
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" /></svg>
@@ -14,9 +33,12 @@ const menuName = menuLabel ?? (catalogShelf ? 'Книги' : 'Разделы с�
   <ol id={listId}>
     {items.map((item, index) => <li style={`--petal-index: ${index}`}><a href={`#${item.id}`} title={catalogShelf ? item.label : undefined} aria-label={catalogShelf ? item.label : undefined}>{item.image && <Image class="menu-thumbnail" src={item.image} width={207} height={207} alt="" loading="lazy" />}<span>{item.label}{item.detail && <span class="menu-item-detail">{item.detail}</span>}</span></a></li>)}
   </ol>
-  <slot name="decoration" />
+  {catalogShelf && goldGlint && <span class="gallery-glint catalog-menu-glint" aria-hidden="true"></span>}
 </nav>
 <style>
+  .catalog-menu-glint { z-index: 3; }
+  .catalog-gears { display: none; }
+  @media (max-width: 767px) { .catalog-menu-glint { border-radius: 50%; } }
   .page-section-menu { position: sticky; top: var(--page-menu-top, 0px); z-index: 40; margin: 0 0 1.75rem; padding: .15rem 1rem; background: linear-gradient(rgb(212 197 169 / 20%), rgb(212 197 169 / 20%)), #FAF6F0; }
   .page-section-menu::after { content: ''; position: absolute; bottom: 0; left: 20%; width: 60%; height: 1px; background: linear-gradient(to right, transparent, #D4C5A9 15%, #D4C5A9 85%, transparent); pointer-events: none; }
   .menu-item-detail { display: block; margin-top: .2rem; font-size: .7rem; }
@@ -50,7 +72,17 @@ const menuName = menuLabel ?? (catalogShelf ? 'Книги' : 'Разделы с�
   }
   @media (min-width: 768px) {
     .catalog-shelf { width: 100%; max-width: 100%; margin-inline: auto; padding: .3rem .6rem; box-sizing: border-box; }
-    .catalog-shelf ol { flex-wrap: nowrap; justify-content: center; gap: clamp(.25rem, .6vw, .5rem); overflow-x: auto; scrollbar-width: none; padding: .3rem; }
+    .catalog-shelf ol { position: relative; flex-wrap: nowrap; justify-content: center; gap: clamp(.25rem, .6vw, .5rem); overflow-x: auto; scrollbar-width: none; padding: .3rem; }
+    .catalog-gears { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: #8b7043; opacity: 0; transition: opacity 1.9s ease-in-out; }
+    .catalog-gears.is-visible { opacity: .23; }
+    .catalog-gear { position: absolute; width: 106px; height: 106px; animation: catalog-gear-turn 38s linear infinite; }
+    .catalog-gear.left { top: -24px; left: 1%; }
+    .catalog-gear.right { bottom: -22px; right: 1%; animation-direction: reverse; }
+    .catalog-gear.left-small, .catalog-gear.right-small { width: 62px; height: 62px; animation-duration: 24s; }
+    .catalog-gear.left-small { bottom: -6px; left: calc(1% + 82px); animation-direction: reverse; }
+    .catalog-gear.right-small { top: -6px; right: calc(1% + 82px); }
+    .catalog-gear.center-left { top: -31px; right: calc(50% + 5px); }
+    .catalog-gear.center-right { bottom: -28px; left: calc(50% + 5px); width: 82px; height: 82px; animation-duration: 30s; animation-direction: reverse; }
     .catalog-shelf ol::-webkit-scrollbar { display: none; }
     .catalog-shelf li { flex: 0 0 auto; }
     .catalog-shelf a { justify-content: center; width: 77px; height: 77px; padding: 4px; box-sizing: border-box; transition: background-color 180ms ease, box-shadow 180ms ease; }
@@ -59,6 +91,11 @@ const menuName = menuLabel ?? (catalogShelf ? 'Книги' : 'Разделы с�
     .catalog-shelf a[aria-current] { background: #e2d6c2; }
     .catalog-shelf a:hover, .catalog-shelf a:focus-visible { background: #f5eee3; box-shadow: inset 0 0 0 1px rgb(149 115 35 / 35%); }
 
+  }
+  @keyframes catalog-gear-turn { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) {
+    .catalog-gears { opacity: .23; transition: none; }
+    .catalog-gear { animation: none; }
   }
   @media (max-width: 767px) and (max-height: 600px) {
     .page-section-menu.is-open { z-index: 60; }
@@ -73,6 +110,19 @@ const menuName = menuLabel ?? (catalogShelf ? 'Книги' : 'Разделы с�
   :global([data-atlas-section]), :global(#atlas-reading-order) { scroll-margin-top: var(--page-anchor-offset, 7rem); }
 </style>
 <script>
+  import { sweepCoverGlint } from '../../lib/cover-glint';
+
+  function playOpeningGlint() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll<HTMLElement>('.catalog-menu-glint').forEach((glint) => {
+      const gears = glint.parentElement?.querySelector('.catalog-gears');
+      sweepCoverGlint(glint, 1450).finished.then(() => gears?.classList.add('is-visible'));
+    });
+  }
+
+  if (document.readyState === 'complete') playOpeningGlint();
+  else window.addEventListener('load', playOpeningGlint, { once: true });
+
   document.querySelectorAll<HTMLElement>('.page-section-menu').forEach(menu => {
     const siteHeader = document.querySelector<HTMLElement>('body > div.sticky');
     const page = menu.parentElement;

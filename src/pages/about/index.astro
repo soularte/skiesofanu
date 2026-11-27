@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Divider from '../../components/Divider.astro';
-import GoldLine from '../../components/GoldLine.astro';
-import DecoratedBox from '../../components/DecoratedBox.astro';
-import LitPortals from '../../components/LitPortals.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Icon from '../../components/Icon.astro';
+import RadarPulse from '../../components/RadarPulse.astro';
 import { Image } from 'astro:assets';
 import { loadDataFile } from '../../lib/data';
 import { findImage } from '../../lib/images';
@@ -23,85 +22,245 @@ const authors = loadDataFile<AuthorsData>('src/data/authors.md', {
 
 const site = loadDataFile<SiteData>('src/data/site.md', { siteName: '', defaultDescription: '', privacyText: '' });
 
-const ui = loadDataFile<any>('src/data/ui.md', { about: {}, home: {} });
+const ui = loadDataFile<any>('src/data/ui.md', { about: {}, litportals: {} });
 const aboutUi = ui.about ?? {};
-const homeUi = ui.home ?? {};
+const litUi = ui.litportals ?? {};
 
-const kseniaPhoto = findImage(`authors/${authors.ksenia.photo}`);
-const vasilyPhoto = findImage(`authors/${authors.vasily.photo}`);
+const profiles = (['ksenia', 'vasily'] as const).map((slug) => ({
+  slug,
+  ...authors[slug],
+  photo: findImage(`authors/${authors[slug].photo}`),
+  portals: links.litportals[slug],
+}));
+const [lead, ...bio] = authors.bio;
+const startDate = lead?.match(/^Пишем вместе с (.+?)\.?$/)?.[1];
+const [contactIntro, contactRest = ''] = (litUi.contactText ?? '').split('{telegram}');
+const [contactBetween, contactEnd] = contactRest.split('{vk}');
 ---
 <BaseLayout title={aboutUi.heading} description={site.seoAbout ?? ''}>
-  <div class="max-w-5xl mx-auto px-6 pt-8 pb-4">
-    <!-- Page header -->
-    <div class="text-center mb-6 md:mb-16">
-      <h1 class="font-heading text-4xl md:text-5xl font-semibold">{aboutUi.heading}</h1>
-      <GoldLine class="mx-auto mt-4" />
-      {site.aboutSubtitle && <p class="font-accent italic text-dp-muted text-base mt-2 leading-relaxed">{site.aboutSubtitle}</p>}
-    </div>
+  <div class="max-w-5xl mx-auto px-6 pt-8 pb-12">
+    <PageHeading title={aboutUi.heading} subtitle={site.aboutSubtitle} />
 
-    <!-- Authors: photo — bio — photo -->
-    <div class="grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-6 items-start">
-      <!-- Ксения -->
-      <div class="flex flex-col items-center gap-4 order-1 md:order-1">
-        <div class="relative w-56 h-[350px]">
-          {kseniaPhoto && <Image src={kseniaPhoto} alt={authors.ksenia.name} widths={[224, 448]} sizes="224px" loading="lazy" class="w-56 h-[350px] object-cover object-top grayscale relative z-10" />}
-          <div class="absolute -bottom-2 -right-2 w-full h-full border border-dp-gold/30 pointer-events-none z-0"></div>
+    <section class="about-authors" aria-label="Авторы и соавторство">
+      <svg class="author-route" aria-hidden="true">
+        <defs>
+          <mask id="author-route-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <path class="reveal-path" pathLength="1" />
+            <path class="reveal-path" pathLength="1" />
+          </mask>
+        </defs>
+        <path class="track" mask="url(#author-route-reveal)" />
+        <g class="cross">
+          <path class="cross-ink" d="M-21-16Q-20-20-15-19Q-13-18-9-14Q-4-7 5-1Q12 4 19 12Q23 15 20 19Q18 21 14 19Q7 13 1 7Q-7 2-12-4L-20-12Q-22-14-21-16Z"/>
+          <path class="cross-ink" d="M14-20Q17-23 20-20Q23-17 20-14Q14-8 7-1Q0 5-4 10Q-10 17-16 20Q-19 22-21 18Q-22 16-19 13Q-11 6-7 1Q0-5 5-10Z"/>
+          <path class="cross-grain" d="M-17-14l5 3 5 5m18 15 5 4M12-14l4-4M-13 11l-4 4m22-18 5-5"/>
+        </g>
+      </svg>
+      {profiles.map(({ slug, name, photo, portals }) => (
+        <div class:list={['author-column', slug]}>
+          <a href={`/about/${slug}/`} data-radar-trigger data-radar-focus class="author-profile-link">
+            {photo && (
+              <span class="portrait" data-radar-cover data-route-photo>
+                <RadarPulse width={224} height={350} right={slug === 'vasily'} />
+                <Image src={photo} alt="" widths={[224, 448]} sizes="224px" loading="lazy"
+                  class="portrait-image" />
+              </span>
+            )}
+            <span class="author-name font-heading">{name}</span>
+            <span class="bibliography-link">{aboutUi.bibliographyLink ?? 'Полная библиография'}</span>
+          </a>
+          {portals.length > 0 && (
+            <nav class="author-portals" aria-label={`Литпорталы — ${name}`}>
+              {portals.map(({ label, url }) => (
+                <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+                  <Icon name={label} class="w-[18px] h-[18px]" />
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
-        <a href="/about/ksenia/" class="author-profile-link focus-ring group flex flex-col items-center text-center">
-          <span class="font-heading text-lg font-semibold group-hover:text-dp-gold-ink transition-colors">{authors.ksenia.name}</span>
-          <span class="bibliography-link">{aboutUi.bibliographyLink ?? 'Полная библиография'}</span>
-        </a>
-      </div>
-
-      <!-- Bio -->
-      <div class="order-3 md:order-2">
-        <div class="space-y-4 text-dp-text leading-relaxed">
-          {authors.bio.map((p: string) => <p>{p}</p>)}
+      ))}
+      <div class="about-copy">
+        {lead && (
+          <h2 class="about-lead font-accent">
+            {startDate ? <>Пишем вместе с <time datetime="2007-08-08">{startDate}</time></> : lead}
+          </h2>
+        )}
+        <div class="biography">
+          {bio.map((paragraph) => <p>{paragraph}</p>)}
         </div>
         {authors.influences && authors.influences.length > 0 && (
-          <div class="mt-8 pt-6 border-t border-dp-border">
-            <h2 class="font-heading text-xs tracking-widest uppercase text-dp-muted mb-3">{aboutUi.inspirationHeading}</h2>
-            <div class="flex flex-wrap gap-2">
-              {authors.influences.map((tag: string) => (
-                <span class="text-[10px] tracking-widest uppercase px-2 py-1 border border-dp-border text-dp-muted">{tag}</span>
-              ))}
-            </div>
-          </div>
+          <section class="inspirations" aria-labelledby="inspiration-title">
+            <h2 id="inspiration-title" class="font-heading">{aboutUi.inspirationHeading}</h2>
+            <ul>{authors.influences.map((tag) => <li>{tag}</li>)}</ul>
+          </section>
         )}
       </div>
-
-      <!-- Василий -->
-      <div class="flex flex-col items-center gap-4 order-2 md:order-3">
-        <div class="relative w-56 h-[350px]">
-          {vasilyPhoto && <Image src={vasilyPhoto} alt={authors.vasily.name} widths={[224, 448]} sizes="224px" loading="lazy" class="w-56 h-[350px] object-cover object-top grayscale relative z-10" />}
-          <div class="absolute -bottom-2 -right-2 w-full h-full border border-dp-gold/30 pointer-events-none z-0"></div>
-        </div>
-        <a href="/about/vasily/" class="author-profile-link focus-ring group flex flex-col items-center text-center">
-          <span class="font-heading text-lg font-semibold group-hover:text-dp-gold-ink transition-colors">{authors.vasily.name}</span>
-          <span class="bibliography-link">{aboutUi.bibliographyLink ?? 'Полная библиография'}</span>
-        </a>
-      </div>
-    </div>
-
-    <!-- Divider -->
-    <div class="max-w-5xl mx-auto px-6 pt-16">
-      <Divider />
-    </div>
-
-    <!-- Literary platforms -->
-    <section class="max-w-5xl mx-auto px-6 pt-16 pb-12">
-      <DecoratedBox class="max-w-2xl mx-auto">
-        <div class="text-center mb-8">
-          <h2 class="font-heading text-2xl font-semibold">{homeUi.litportalsHeading}</h2>
-          <GoldLine class="mx-auto mt-4" />
-        </div>
-        <LitPortals ksenia={links.litportals.ksenia} vasily={links.litportals.vasily} />
-      </DecoratedBox>
+      {contactIntro && (
+        <p class="about-contact">
+          {contactIntro}<a href={links.contact.telegram} target="_blank" rel="noopener noreferrer">{litUi.telegramLabel}</a>{contactBetween}<a href={links.contact.vk} target="_blank" rel="noopener noreferrer">{litUi.vkLabel}</a>{contactEnd}
+        </p>
+      )}
     </section>
   </div>
 </BaseLayout>
 
 <style>
-  .bibliography-link { display: flex; align-items: center; justify-content: center; min-height: 44px; color: #7A5E1A; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #C9A84C; }
-  .author-profile-link:hover .bibliography-link { color: #2C2C2C; }
+  .about-authors {
+    --panel: #555569;
+    --panel-text: #faf6f0;
+    --muted: #eeebe5;
+    --accent: #f0d591;
+    --rule: #f0d59155;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(9rem, 224px) minmax(0, 1fr) minmax(9rem, 224px);
+    grid-template-areas: "ksenia copy vasily" "contact contact contact";
+    align-items: start;
+    gap: 1.4rem;
+    padding: clamp(1rem, 2.8vw, 1.75rem);
+    background: var(--panel);
+    color: var(--panel-text);
+    box-shadow: 0 18px 50px #1a1a2e18;
+  }
+  .author-column { min-width: 0; }
+  .ksenia { grid-area: ksenia; }
+  .vasily { grid-area: vasily; }
+  .author-profile-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .55rem;
+    padding-bottom: .75rem;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+  }
+  .portrait { display: block; position: relative; isolation: isolate; width: 100%; }
+  .portrait-image {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 224 / 350;
+    object-fit: cover;
+    object-position: top;
+    filter: grayscale(1) contrast(.95);
+  }
+  .author-name { margin-top: .25rem; font-size: clamp(1rem, 2vw, 1.25rem); font-weight: 700; line-height: 1.3; }
+  .bibliography-link {
+    color: var(--accent);
+    font-size: .66rem;
+    line-height: 1.45;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: .27em;
+  }
+  .author-profile-link:hover .author-name { color: var(--accent); }
+  .about-authors a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .author-portals { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; }
+  .author-portals a {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    background: #ffffff12;
+    color: var(--muted);
+  }
+  .author-portals a:is(:hover, :focus-visible) { color: var(--accent); background: #ffffff24; }
+  .about-copy { grid-area: copy; min-width: 0; padding-top: .2rem; color: var(--muted); }
+  .about-lead {
+    margin: 0 0 1.15rem;
+    padding-bottom: .8rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--accent);
+    font-size: clamp(.8rem, 3.9vw, 1rem);
+    font-style: italic;
+    line-height: 1.35;
+  }
+  .about-lead time { white-space: nowrap; }
+  .biography { line-height: 1.62; }
+  .inspirations { margin-top: 1.25rem; padding: .85rem 0; border-block: 1px solid var(--rule); }
+  .inspirations h2 { margin-bottom: .65rem; color: var(--accent); font-size: 1.15rem; }
+  .inspirations ul { display: flex; flex-wrap: wrap; gap: .45rem; font-size: .79rem; line-height: 1.4; }
+  .inspirations li { padding: .35rem .6rem; border: 1px solid #efe7d374; background: #ffffff0d; }
+  .about-contact { grid-area: contact; margin: 0; text-align: center; color: var(--muted); font-size: .88rem; }
+  .about-contact a { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+  .author-route{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;fill:none;stroke:#f0d591;stroke-width:1.6}
+  .author-route .track{stroke-dasharray:8 12;stroke-linecap:round;opacity:.17}
+  .author-route .cross{opacity:.22}
+  .author-route .cross-ink{fill:#e3c690;stroke:none}
+  .author-route .cross-grain{fill:none;stroke:#fae2ae;stroke-width:.8;stroke-linecap:round;opacity:.6}
+  .author-route .reveal-path{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round}
+  @media(prefers-reduced-motion:no-preference){
+    .author-route .reveal-path{stroke-dasharray:1;stroke-dashoffset:1}
+    .author-route.is-ready .reveal-path{animation:route-draw 3.4s .2s cubic-bezier(.43,.07,.55,1) both}
+    .author-route .cross{opacity:0}
+    .author-route.is-ready .cross{animation:route-marker-in 1.5s 3.6s ease-in-out both}
+  }
+  @keyframes route-draw{to{stroke-dashoffset:0}}
+  @keyframes route-marker-in{to{opacity:.22}}
+  @media (max-width: 767px) {
+    .about-authors { grid-template-columns: 1fr; grid-template-areas: "ksenia" "vasily" "copy" "contact"; gap: 1rem; overflow-x: clip; }
+    .author-column { width: min(224px, 100%); justify-self: center; }
+    .author-portals a { width: 40px; height: 44px; }
+  }
 </style>
+
+<script>
+  const block = document.querySelector<HTMLElement>('.about-authors');
+  const route = block?.querySelector<SVGSVGElement>('.author-route');
+  const photos = [...(block?.querySelectorAll<HTMLElement>('[data-route-photo]') ?? [])];
+  const date = block?.querySelector<HTMLElement>('.about-lead time');
+  const copy = block?.querySelector<HTMLElement>('.about-copy');
+  if (block && route && date && copy && photos.length === 2) {
+    const revealPaths = route.querySelectorAll('.reveal-path');
+    const cross = route.querySelector('.cross');
+    const track = route.querySelector('.track');
+
+    const layoutRoute = () => {
+      const bounds = block.getBoundingClientRect();
+      const target = date.getBoundingClientRect();
+      const copyBounds = copy.getBoundingClientRect();
+      const mobile = matchMedia('(max-width: 767px)').matches;
+      const preferredX = copyBounds.right - (mobile ? 17 : 76);
+      const crowded = preferredX < target.right + 22;
+      const x = preferredX - bounds.left;
+      const y = (crowded ? target.bottom + 10 : (target.top + target.bottom) / 2) - bounds.top;
+
+      route.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+      cross?.setAttribute('transform', `translate(${x} ${y}) rotate(-8) scale(${mobile ? .7 : .85})`);
+      const tracks = photos.map((photo, index) => {
+        const rect = photo.getBoundingClientRect();
+        if (mobile) {
+          const px = rect.right - bounds.left;
+          const py = rect.top - bounds.top + rect.height * (index ? .5 : .78);
+          const edge = bounds.width - (index ? 10 : 17);
+          return `M${px} ${py} Q${edge} ${py} ${edge} ${py+22} V${y-12} Q${edge} ${y} ${x+19} ${y}`;
+        }
+        const px = (index ? rect.left + 7 : rect.right - 7) - bounds.left;
+        const py = rect.top - bounds.top + rect.height * (index ? .5 : .78);
+        if (index) {
+          return `M${px} ${py} C${px-64} ${py-14} ${x+72} ${y+27} ${x+20} ${y+3}`;
+        }
+        const endX = x - 20;
+        const endY = y + 5;
+        const dx = endX - px;
+        const midX = px + dx * .52;
+        const midY = py + (endY - py) * .52;
+        return `M${px} ${py}
+          C${px+dx*.36} ${py+44} ${midX-dx*.08} ${midY+76} ${midX} ${midY}
+          S${endX-dx*.34} ${endY-32} ${endX} ${endY}`;
+      });
+      track?.setAttribute('d', tracks.join(' '));
+      tracks.forEach((track, index) => revealPaths[index].setAttribute('d', track));
+    };
+    const routeObserver = new ResizeObserver(layoutRoute);
+    [block, date, ...photos].forEach(element => routeObserver.observe(element));
+    layoutRoute();
+    route.classList.add('is-ready');
+  }
+</script>

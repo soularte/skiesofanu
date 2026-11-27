@@ -71,7 +71,7 @@ const musicSchema = {
   <div class="music-library">
     <PageHeading title="Музыка" subtitle="Звучание историй" />
 
-    <PageSectionMenu catalogShelf selectionOnly items={groups.map(group => ({
+    <PageSectionMenu catalogShelf goldGlint selectionOnly items={groups.map(group => ({
       id: group.bookSlug,
       label: group.book.data.series ? `Цикл «${group.book.data.series}»` : group.book.data.title,
       image: findImage(`navigation/${group.bookSlug}.webp`) ?? findImage(group.book.data.cover),

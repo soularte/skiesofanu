@@ -1,0 +1,103 @@
+---
+interface Props {
+  width: number;
+  height: number;
+  right?: boolean;
+}
+const { width, height, right = false } = Astro.props;
+const outerRadius = Math.hypot(width / 2, Math.max(0, height / 2 - 6));
+---
+<svg class:list={['catalog-cover-radar', { 'radar-right': right }]} style={`--radar-width:${outerRadius + 24}px`} fill="none" aria-hidden="true">
+  <line class="catalog-radar-guides" x1="100%" y1="50%" x2="8%" y2="50%" />
+  {[.67, .78, .89, 1].map((scale, index) => (
+    <circle class="catalog-radar-ring" style={`--ring-delay:${index * 95}ms`}
+      cx="100%" cy="50%" r={outerRadius * scale} />
+  ))}
+</svg>
+
+<style>
+  .catalog-cover-radar {
+    position: absolute;
+    top: 50%;
+    right: 50%;
+    width: var(--radar-width);
+    height: 100%;
+    overflow: hidden;
+    z-index: -1;
+    pointer-events: none;
+    stroke: #9b7641;
+    stroke-width: 1.15;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity .25s ease-out;
+  }
+  .catalog-radar-ring { vector-effect: non-scaling-stroke; }
+  .catalog-cover-radar.radar-right {
+    right: auto;
+    left: 50%;
+    transform: translateY(-50%) scaleX(-1);
+  }
+  .catalog-radar-guides { stroke-dasharray: 2 5; opacity: .65; }
+  .catalog-radar-ring {
+    transform-box: view-box;
+    transform-origin: right center;
+    animation: var(--radar-pulse, none) .7s cubic-bezier(.16,.7,.28,1) var(--ring-delay) both;
+  }
+  :global([data-radar-focus]:focus-visible) .catalog-cover-radar {
+    opacity: .32;
+    --radar-pulse: catalog-radar-pulse;
+  }
+  @media (min-width: 768px) and (hover: hover) {
+    :global([data-radar-trigger]:hover) .catalog-cover-radar {
+      opacity: .32;
+      --radar-pulse: catalog-radar-pulse;
+    }
+  }
+  @keyframes catalog-radar-pulse {
+    from { opacity: 0; transform: scale(.38); }
+    38% { opacity: 1; }
+    to { opacity: .8; transform: scale(1); }
+  }
+  @keyframes catalog-radar-reveal {
+    0%, 100% { opacity: 0; }
+    12%, 56% { opacity: .32; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .catalog-cover-radar { transition: none; }
+    .catalog-radar-ring { animation: none; }
+  }
+  @media (max-width: 767px) {
+    .catalog-radar-ring:last-child { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      :global([data-radar-active]) > .catalog-cover-radar {
+        --radar-pulse: catalog-radar-pulse;
+        animation: catalog-radar-reveal 3.8s ease-in-out both;
+      }
+    }
+  }
+</style>
+
+<script>
+  const mobileRadar = matchMedia('(max-width: 767px) and (prefers-reduced-motion: no-preference)');
+  const covers = document.querySelectorAll<HTMLElement>('[data-radar-cover]:has(> .catalog-cover-radar)');
+  const radarObserver = new IntersectionObserver((entries) => {
+    if (!mobileRadar.matches) return;
+    for (const { target, isIntersecting, intersectionRatio } of entries) {
+      if (!isIntersecting) target.removeAttribute('data-radar-active');
+      else if (intersectionRatio >= .6 && !target.hasAttribute('data-radar-active')) {
+        target.setAttribute('data-radar-active', '');
+      }
+    }
+  }, { threshold: [0, .6] });
+
+  function updateRadarObservation() {
+    radarObserver.disconnect();
+    covers.forEach((cover) => {
+      cover.removeAttribute('data-radar-active');
+      if (mobileRadar.matches) radarObserver.observe(cover);
+    });
+  }
+
+  mobileRadar.addEventListener('change', updateRadarObservation);
+  updateRadarObservation();
+</script>
